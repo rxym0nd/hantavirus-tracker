@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
-import * as cheerio from 'cheerio';
-import { supabase } from '@/lib/supabase';
+import { createClient } from '@supabase/supabase-js';
+
+// Use the SERVICE ROLE key server-side — this bypasses RLS and is never sent to the browser
+const supabaseAdmin = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+);
 
 // Simple helper to generate a slight random offset for lat/lng
 const randomize = (val: number) => val + (Math.random() - 0.5) * 2;
@@ -34,7 +39,7 @@ export async function POST(req: Request) {
     ];
 
     // 3. Insert into Supabase
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('hantavirus_cases')
       .insert(mockScrapedCases)
       .select();
